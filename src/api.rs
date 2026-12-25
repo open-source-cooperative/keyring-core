@@ -154,6 +154,7 @@ impl std::fmt::Debug for Credential {
 /// This enum may change even in minor and patch versions of the library, so it's
 /// marked as non-exhaustive.
 #[non_exhaustive]
+#[derive(Debug)]
 pub enum CredentialPersistence {
     /// Credential storage is in the entry, so storage vanishes when the entry is dropped.
     EntryOnly,
