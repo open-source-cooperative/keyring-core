@@ -59,6 +59,7 @@ pub type CredMap = DashMap<CredId, DashMap<String, CredValue>>;
 /// the Store has to be created and an `Arc` of it taken
 /// before that `Arc` can be downgraded and stored inside
 /// the Store, the self-reference must be mutable.
+#[derive(Debug)]
 pub struct SelfRef {
     inner_store: Weak<Store>,
 }

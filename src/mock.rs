@@ -278,6 +278,8 @@ impl CredentialStoreApi for Store {
     ///
     /// Attributes other than `service` and `user` are ignored.
     /// Their values are used in unanchored substring searches against the specifier.
+    ///
+    /// Because this is a credential search, entries with no data are ignored.
     fn search(&self, spec: &HashMap<&str, &str>) -> Result<Vec<Entry>> {
         let mut result: Vec<Entry> = Vec::new();
         let svc = spec.get("service").unwrap_or(&"");
@@ -292,6 +294,13 @@ impl CredentialStoreApi for Store {
                 continue;
             }
             if !cred.specifiers.1.as_str().contains(usr) {
+                continue;
+            }
+            let inner = cred
+                .inner
+                .lock()
+                .expect("Can't access mock data for search: please report a bug!");
+            if inner.borrow().secret.is_none() {
                 continue;
             }
             result.push(Entry {

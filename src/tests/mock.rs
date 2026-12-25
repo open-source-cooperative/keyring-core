@@ -222,17 +222,14 @@ fn test_search() {
     let store: Arc<CredentialStore> = Store::new().unwrap();
     let all = Entry::search_in_store(&store, &HashMap::from([])).unwrap();
     assert!(all.is_empty());
-    let all = store
-        .search(&HashMap::from([("service", ""), ("user", "")]))
-        .unwrap();
+    let all = store.search(&HashMap::new()).unwrap();
     assert!(all.is_empty());
     let e1 = store.build("foo", "bar", None).unwrap();
+    // test #41 - entries with no secret are not credentials and should not be returned by search
+    let all = store.search(&HashMap::new()).unwrap();
+    assert!(all.is_empty());
     e1.set_password("e1").unwrap();
-    let all = Entry::search_in_store(&store, &HashMap::from([])).unwrap();
-    assert_eq!(all.len(), 1);
-    let all = store
-        .search(&HashMap::from([("service", ""), ("user", "")]))
-        .unwrap();
+    let all = Entry::search_in_store(&store, &HashMap::new()).unwrap();
     assert_eq!(all.len(), 1);
     let e2 = store.build("foo", "bam", None).unwrap();
     e2.set_password("e2").unwrap();
@@ -244,8 +241,13 @@ fn test_search() {
     assert_eq!(one.len(), 1);
     let two = Entry::search_in_store(&store, &HashMap::from([("service", "foo")])).unwrap();
     assert_eq!(two.len(), 2);
+    // extraneous search terms are ignored
     let all = Entry::search_in_store(&store, &HashMap::from([("foo", "bar")])).unwrap();
     assert_eq!(all.len(), 2);
+    // test #41 again - deleting the credential should stop counting it
+    e2.delete_credential().unwrap();
+    let all = Entry::search_in_store(&store, &HashMap::new()).unwrap();
+    assert_eq!(all.len(), 1);
 }
 
 #[test]
